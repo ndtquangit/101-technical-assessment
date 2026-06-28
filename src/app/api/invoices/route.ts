@@ -10,6 +10,11 @@ import {
   createValidationErrorResponse,
 } from "@/server/api-response";
 import {
+  checkRateLimit,
+  createRateLimitResponse,
+  getRateLimitKey,
+} from "@/server/rate-limit";
+import {
   createInvoice,
   fetchInvoices,
 } from "@/server/services/invoice-service";
@@ -18,7 +23,17 @@ import {
   runWithSessionRefresh,
 } from "@/server/session-refresh";
 
+const INVOICES_RATE_LIMIT = { limit: 60, windowMs: 60 * 1_000 };
+
 export async function GET(request: NextRequest): Promise<NextResponse> {
+  const rateLimitResult = checkRateLimit(
+    getRateLimitKey(request, "invoices"),
+    INVOICES_RATE_LIMIT
+  );
+  if (!rateLimitResult.allowed) {
+    return createRateLimitResponse(rateLimitResult.retryAfterSeconds);
+  }
+
   try {
     const rawQuery = Object.fromEntries(request.nextUrl.searchParams.entries());
     const parsed = invoiceQuerySchema.safeParse(rawQuery);
@@ -38,6 +53,14 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
 }
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
+  const rateLimitResult = checkRateLimit(
+    getRateLimitKey(request, "invoices"),
+    INVOICES_RATE_LIMIT
+  );
+  if (!rateLimitResult.allowed) {
+    return createRateLimitResponse(rateLimitResult.retryAfterSeconds);
+  }
+
   try {
     const body: unknown = await request.json();
     const parsed = createInvoiceSchema.safeParse(body);

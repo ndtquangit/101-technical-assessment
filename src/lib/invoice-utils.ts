@@ -15,6 +15,7 @@ import type { CreateInvoiceInput } from "@/lib/validations/invoice";
 const IDENTITY_SUFFIX_LENGTH = 6;
 const EMPTY_TOTAL_RECORDS = 0;
 const MIN_TOTAL_PAGES = 1;
+const PERCENTAGE_DIVISOR = 100;
 
 export function createDefaultInvoiceQuery(): InvoiceQueryState {
   return {
@@ -86,7 +87,7 @@ export function calculateInvoiceTotal(
   discountAmount: number
 ): number {
   const subtotal = calculateInvoiceSubtotal(quantity, rate);
-  const taxAmount = subtotal * (taxPercentage / INVOICE_DEFAULTS.TAX_PERCENTAGE ** 2);
+  const taxAmount = subtotal * (taxPercentage / PERCENTAGE_DIVISOR);
 
   return Math.max(subtotal + taxAmount - discountAmount, EMPTY_TOTAL_RECORDS);
 }

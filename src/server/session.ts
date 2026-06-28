@@ -114,21 +114,25 @@ export function setSessionCookies(
 export function clearSessionCookies(response: NextResponse): void {
   response.cookies.set(COOKIE_NAMES.ACCESS_TOKEN, "", {
     httpOnly: true,
+    sameSite: COOKIE_POLICY.SAME_SITE,
     path: COOKIE_POLICY.PATH,
     maxAge: 0,
   });
   response.cookies.set(COOKIE_NAMES.ORG_TOKEN, "", {
     httpOnly: true,
+    sameSite: COOKIE_POLICY.SAME_SITE,
     path: COOKIE_POLICY.PATH,
     maxAge: 0,
   });
   response.cookies.set(COOKIE_NAMES.REFRESH_TOKEN, "", {
     httpOnly: true,
+    sameSite: COOKIE_POLICY.SAME_SITE,
     path: COOKIE_POLICY.PATH,
     maxAge: 0,
   });
   response.cookies.set(COOKIE_NAMES.ACCESS_TOKEN_EXPIRES_AT, "", {
     httpOnly: true,
+    sameSite: COOKIE_POLICY.SAME_SITE,
     path: COOKIE_POLICY.PATH,
     maxAge: 0,
   });

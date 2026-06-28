@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import {
   CURRENCY_VALUES,
+  DATE_FORMAT,
   INVOICE_ORDERING,
   INVOICE_ORDERING_VALUES,
   INVOICE_PAGE_SIZE_OPTIONS,
@@ -51,11 +52,11 @@ export const invoiceQuerySchema = z
         LANGUAGE.validation.invoice.unsupportedPageSize
       )
       .default(INVOICE_PAGING.DEFAULT_PAGE_SIZE),
-    fromDate: optionalTrimmedString(VALIDATION_LIMITS.ADDRESS_MAX_LENGTH).refine(
+    fromDate: optionalTrimmedString(DATE_FORMAT.ISO_DATE_LENGTH).refine(
       (value) => !value || ISO_DATE_PATTERN.test(value),
       LANGUAGE.validation.invoice.fromDateFormat
     ),
-    toDate: optionalTrimmedString(VALIDATION_LIMITS.ADDRESS_MAX_LENGTH).refine(
+    toDate: optionalTrimmedString(DATE_FORMAT.ISO_DATE_LENGTH).refine(
       (value) => !value || ISO_DATE_PATTERN.test(value),
       LANGUAGE.validation.invoice.toDateFormat
     ),

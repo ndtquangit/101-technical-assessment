@@ -14,8 +14,8 @@ const SERVER_ENV_KEYS = {
 const serverEnvSchema = z.object({
   [SERVER_ENV_KEYS.AUTH_BASE_URL]: z.string().url(),
   [SERVER_ENV_KEYS.API_BASE_URL]: z.string().url(),
-  [SERVER_ENV_KEYS.AUTH_CLIENT_ID]: z.string().min(1),
-  [SERVER_ENV_KEYS.AUTH_CLIENT_SECRET]: z.string().min(1),
+  [SERVER_ENV_KEYS.AUTH_CLIENT_ID]: z.string().min(8),
+  [SERVER_ENV_KEYS.AUTH_CLIENT_SECRET]: z.string().min(16),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
