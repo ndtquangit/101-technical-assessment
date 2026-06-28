@@ -102,6 +102,105 @@ function installFetchRouter() {
   vi.stubGlobal("fetch", handler);
 }
 
+describe("Integration: logout flow", () => {
+  beforeEach(() => {
+    fetchCalls = [];
+    PUSH.mockReset();
+    REPLACE.mockReset();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = typeof input === "string" ? input : input.toString();
+        fetchCalls.push({ url, init });
+        if (url.startsWith(INTERNAL_API_ROUTES.SESSION)) return jsonResponse(SESSION);
+        if (url.startsWith(INTERNAL_API_ROUTES.INVOICES)) return jsonResponse(INVOICE_LIST);
+        if (url.startsWith(INTERNAL_API_ROUTES.LOGOUT)) return jsonResponse({ success: true });
+        throw new Error(`Unhandled fetch: ${url}`);
+      })
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("POSTs to the logout endpoint and redirects to /login when Sign out is clicked", async () => {
+    renderWithQueryClient(<InvoicesPageClient />);
+
+    await waitFor(() => {
+      expect(screen.getAllByText("INV-000001").length).toBeGreaterThan(0);
+    });
+
+    fireEvent.click(
+      screen.getByRole("button", { name: LANGUAGE.invoices.dashboard.signOutButton })
+    );
+
+    await waitFor(() => {
+      expect(REPLACE).toHaveBeenCalledWith(APP_ROUTES.LOGIN);
+    });
+
+    const logoutCall = fetchCalls.find((c) =>
+      c.url.startsWith(INTERNAL_API_ROUTES.LOGOUT)
+    );
+    expect(logoutCall?.init?.method).toBe("POST");
+  });
+});
+
+describe("Integration: navigation guards", () => {
+  beforeEach(() => {
+    fetchCalls = [];
+    PUSH.mockReset();
+    REPLACE.mockReset();
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("redirects /invoices to /login when the session returns unauthenticated", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = typeof input === "string" ? input : input.toString();
+        fetchCalls.push({ url, init });
+        if (url.startsWith(INTERNAL_API_ROUTES.SESSION)) {
+          return jsonResponse({ authenticated: false, user: null });
+        }
+        throw new Error(`Unhandled fetch: ${url}`);
+      })
+    );
+
+    renderWithQueryClient(<InvoicesPageClient />);
+
+    await waitFor(() => {
+      expect(REPLACE).toHaveBeenCalledWith(APP_ROUTES.LOGIN);
+    });
+  });
+
+  it("redirects /invoices to /login when the session query returns an auth error", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = typeof input === "string" ? input : input.toString();
+        fetchCalls.push({ url, init });
+        if (url.startsWith(INTERNAL_API_ROUTES.SESSION)) {
+          return new Response(
+            JSON.stringify({ code: "UNAUTHORIZED", message: "Session expired", details: [] }),
+            { status: 401, headers: { "Content-Type": "application/json" } }
+          );
+        }
+        throw new Error(`Unhandled fetch: ${url}`);
+      })
+    );
+
+    renderWithQueryClient(<InvoicesPageClient />);
+
+    await waitFor(() => {
+      expect(REPLACE).toHaveBeenCalledWith(APP_ROUTES.LOGIN);
+    });
+  });
+});
+
 describe("Integration: login → invoices list → create", () => {
   beforeEach(() => {
     fetchCalls = [];
